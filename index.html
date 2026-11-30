@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>NurKidz Staff Portal</title>
+  
+  <!-- Tailwind CSS for clean, responsive mobile & desktop styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons for crisp app-like navigation icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Smooth app-like transitions and disable tap highlight on mobile */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .drawer-transition { transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       1. MAIN STAFF LOGIN SCREEN (Protects Homepage & 7 Pages)
+  ========================================================== -->
+  <div id="mainLoginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-teal-600 to-emerald-700 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8">
+      <!-- Brand Header -->
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-sm">
+          <i data-lucide="baby" class="w-9 h-9"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">NurKidz Staff Portal</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in to access daily operations & modules</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="primaryLoginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Staff ID or Email</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute left-3 top-3"></i>
+            <input type="text" id="staffUser" required placeholder="e.g. staff@nurkidz.com"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3 top-3"></i>
+            <input type="password" id="staffPass" required placeholder="••••••••"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" />
+          </div>
+        </div>
+
+        <p id="primaryLoginError" class="text-xs text-red-600 hidden font-medium">Invalid credentials. Please try again.</p>
+
+        <button type="submit"
+          class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <span>Sign In to Portal</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-slate-400 mt-6">
+        Demo Login: Use any Staff ID & Password
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MAIN APP SHELL (Visible after Primary Login)
+  ========================================================== -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+
+    <!-- Top App Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <!-- Hamburger Menu Button for All 9 Pages -->
+          <button onclick="toggleDrawer()" class="p-2 -ml-2 rounded-xl hover:bg-slate-100 text-slate-700" aria-label="Open Menu">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-teal-600 text-white rounded-lg flex items-center justify-center font-bold">N</div>
+            <div>
+              <span class="font-bold text-slate-900 text-base block leading-none">NurKidz</span>
+              <span class="text-[11px] text-teal-600 font-medium">Staff Workspace</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff Profile & Logout -->
+        <div class="flex items-center gap-3">
+          <span id="loggedInUserBadge" class="hidden sm:inline-block text-xs font-medium bg-teal-50 text-teal-700 px-3 py-1.5 rounded-full border border-teal-100">
+            Staff
+          </span>
+          <button onclick="logoutPrimary()" class="text-xs font-medium text-slate-500 hover:text-red-600 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Slide-Out Navigation Drawer (All 9 Pages) -->
+    <div id="drawerBackdrop" onclick="toggleDrawer()" class="fixed inset-0 bg-slate-900/40 z-40 hidden backdrop-blur-xs"></div>
+    <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 shadow-2xl transform -translate-x-full drawer-transition flex flex-col">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-teal-600 text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          <span class="font-bold">All 9 Modules</span>
+        </div>
+        <button onclick="toggleDrawer()" class="p-1 rounded-lg hover:bg-teal-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 overflow-y-auto flex-1 space-y-1" id="drawerNavList">
+        <!-- Populated automatically by JavaScript -->
+      </div>
+
+      <div class="p-4 border-t border-slate-100 text-xs text-slate-400">
+        Connected to Cloudflare DB
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+      
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-2xl p-5 sm:p-6 text-white shadow-md mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-teal-100 text-xs uppercase tracking-wider font-semibold">Welcome Back</p>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5" id="welcomeGreeting">Hello, Staff!</h2>
+          <p class="text-sm text-teal-50 mt-1">Select a module below or open the menu to switch pages.</p>
+        </div>
+        <div class="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 text-xs border border-white/20">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span class="font-medium">System Online (9 Pages Ready)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Standard Access (7 Pages) -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Daily Operations (7 Pages)</h3>
+          <span class="text-xs text-teal-600 font-medium">Unlocked</span>
+        </div>
+        <div id="standardPagesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <!-- Populated automatically by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Section 2: Restricted Access (2 Pages Requiring Secondary Login) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Restricted Admin & Finance (2 Pages)</h3>
+          <span class="text-xs text-amber-600 font-medium flex items-center gap-1">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Extra Login Required
+          </span>
+        </div>
+        <div id="restrictedPagesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <!-- Populated automatically by JavaScript -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       3. SECONDARY LOGIN MODAL (For the 2 Restricted Pages)
+  ========================================================== -->
+  <div id="secondaryAuthModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-11 h-11 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center">
+          <i data-lucide="key-round" class="w-6 h-6"></i>
+        </div>
+        <button onclick="closeSecondaryModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900">Restricted Page Access</h3>
+      <p class="text-xs text-slate-500 mt-1">
+        Enter authorized credentials to open <strong id="targetRestrictedPageName" class="text-slate-800">Module</strong>.
+      </p>
+
+      <form id="secondaryLoginForm" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Authorized Username</label>
+          <input type="text" id="secUser" required placeholder="Admin / Finance ID"
+            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Security Password / PIN</label>
+          <input type="password" id="secPass" required placeholder="••••••"
+            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm" />
+        </div>
+
+        <p id="secondaryLoginError" class="text-xs text-red-600 hidden font-medium">Access denied. Check your secondary credentials.</p>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeSecondaryModal()"
+            class="flex-1 py-2.5 border border-slate-200 text-slate-600 font-semibold rounded-xl text-sm hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl text-sm shadow-sm">
+            Verify & Open
+          </button>
+        </div>
+      </form>
+      <p class="text-[11px] text-center text-slate-400 mt-4">Demo Secondary PIN: <strong>1234</strong> (any username)</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. CONFIGURATION & NAVIGATION LOGIC
+  ========================================================== -->
+  <script>
+    /**
+     * CONFIGURE YOUR 9 PAGES HERE
+     * Replace `url` with your actual HTML filenames or Cloudflare routes (e.g., '/attendance.html')
+     * Set `restricted: true` for the 2 pages that require extra login credentials.
+     */
+    const PAGES = [
+      // --- 7 Standard Pages (Accessible after main staff login) ---
+      { id: 1, title: "Assessments", desc: "will be filled", url: "https://nurkidz-dp-4assessment.pages.dev/", icon: "user-plus", color: "bg-teal-100 text-teal-600", restricted: false },
+      { id: 2, title: "Assesments Workers", desc: "will be filled", url: "https://nur-kidz-assessment-workers-dev.pages.dev/", icon: "clipboard-check", color: "bg-blue-100 text-blue-600", restricted: false },
+      { id: 3, title: "Panggilan", desc: "will be filled", url: "https://nur-kidz-panggilan.pages.dev/", icon: "book-open", color: "bg-indigo-100 text-indigo-600", restricted: false },
+      { id: 4, title: "Birthday Updates", desc: "Hari Jadi", url: "https://nur-kidz-harijadi.pages.dev/", icon: "message-square", color: "bg-emerald-100 text-emerald-600", restricted: false },
+      { id: 5, title: "Pelepasan Keluar", desc: "Leaves", url: "https://nurkidz-pelepasan-keluar.pages.dev/", icon: "heart-pulse", color: "bg-rose-100 text-rose-600", restricted: false },
+      { id: 6, title: "Pendaftaran", desc: "New child enrollment & profiles", url: "https://nurkidz-pendaftaran.nurkidzterapycentre-84d.workers.dev/", icon: "calendar", color: "bg-purple-100 text-purple-600", restricted: false },
+      { id: 7, title: "Content Planner", desc: "Events, holidays & schedules", url: "https://nurkidz-content-planner.nurkidzterapycentre-84d.workers.dev/", icon: "package", color: "bg-cyan-100 text-cyan-600", restricted: false },
+
+      // --- 2 Restricted Pages (Require additional credentials) ---
+      { id: 8, title: "Report", desc: "will be filled", url: "https://nurkidz-ax-report.pages.dev/", icon: "wallet", color: "bg-amber-100 text-amber-600", restricted: true },
+      { id: 9, title: "Pengesahan Pelajar", desc: "will be filled", url: "https://nur-kidz-pengesahanpelajar.pages.dev/", icon: "shield-check", color: "bg-orange-100 text-orange-600", restricted: true }
+    ];
+
+    let pendingRestrictedPage = null;
+
+    // Initialize UI on Load
+    document.addEventListener("DOMContentLoaded", () => {
+      renderNavigation();
+      checkPrimarySession();
+      lucide.createIcons();
+    });
+
+    // Render Drawer Links & Dashboard Cards
+    function renderNavigation() {
+      const drawerList = document.getElementById("drawerNavList");
+      const standardGrid = document.getElementById("standardPagesGrid");
+      const restrictedGrid = document.getElementById("restrictedPagesGrid");
+
+      drawerList.innerHTML = "";
+      standardGrid.innerHTML = "";
+      restrictedGrid.innerHTML = "";
+
+      PAGES.forEach(page => {
+        // 1. Add to Slide-Out Navbar Drawer
+        const navItem = document.createElement("button");
+        navItem.onclick = () => handlePageNavigation(page);
+        navItem.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-medium text-slate-700 hover:bg-slate-100 transition";
+        navItem.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg ${page.color} flex items-center justify-center">
+              <i data-lucide="${page.icon}" class="w-4 h-4"></i>
+            </span>
+            <span>${page.title}</span>
+          </div>
+          ${page.restricted ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i>' : ''}
+        `;
+        drawerList.appendChild(navItem);
+
+        // 2. Add to Main Dashboard Cards
+        const card = document.createElement("button");
+        card.onclick = () => handlePageNavigation(page);
+
+        if (!page.restricted) {
+          card.className = "bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-teal-300 active:scale-[0.98] transition text-left flex flex-col justify-between";
+          card.innerHTML = `
+            <div class="w-11 h-11 rounded-xl ${page.color} flex items-center justify-center mb-3">
+              <i data-lucide="${page.icon}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${page.title}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${page.desc}</p>
+            </div>
+          `;
+          standardGrid.appendChild(card);
+        } else {
+          card.className = "bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-xs hover:shadow-md hover:border-amber-400 active:scale-[0.98] transition text-left flex items-center justify-between gap-4";
+          card.innerHTML = `
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl ${page.color} flex items-center justify-center shrink-0">
+                <i data-lucide="${page.icon}" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-slate-900 text-sm sm:text-base">${page.title}</h4>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Locked</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${page.desc}</p>
+              </div>
+            </div>
+            <i data-lucide="lock" class="w-5 h-5 text-amber-500 shrink-0"></i>
+          `;
+          restrictedGrid.appendChild(card);
+        }
+      });
+    }
+
+    // Handle Page Click (Direct vs Secondary Login)
+    function handlePageNavigation(page) {
+      // Close drawer if open
+      const drawer = document.getElementById("navDrawer");
+      if (!drawer.classList.contains("-translate-x-full")) {
+        toggleDrawer();
+      }
+
+      if (!page.restricted) {
+        // Navigate directly to standard page
+        window.location.href = page.url;
+      } else {
+        // Prompt for secondary login credentials
+        pendingRestrictedPage = page;
+        document.getElementById("targetRestrictedPageName").textContent = page.title;
+        document.getElementById("secondaryLoginError").classList.add("hidden");
+        document.getElementById("secondaryLoginForm").reset();
+        document.getElementById("secondaryAuthModal").classList.remove("hidden");
+      }
+    }
+
+    // Primary Login Handler (Connect this to your Cloudflare Worker/D1 auth endpoint)
+    document.getElementById("primaryLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("staffUser").value.trim();
+      const pass = document.getElementById("staffPass").value.trim();
+
+      // TODO: Replace this block with a fetch('/api/login') call to your Cloudflare database
+      if (user && pass) {
+        sessionStorage.setItem("nurkidz_staff_user", user);
+        checkPrimarySession();
+      } else {
+        document.getElementById("primaryLoginError").classList.remove("hidden");
+      }
+    });
+
+    // Secondary Login Handler for the 2 Restricted Pages
+    document.getElementById("secondaryLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const secUser = document.getElementById("secUser").value.trim();
+      const secPass = document.getElementById("secPass").value.trim();
+
+      // TODO: Replace with a fetch('/api/verify-admin') call to your Cloudflare database
+      if (secUser && secPass === "1234" && pendingRestrictedPage) {
+        sessionStorage.setItem("nurkidz_admin_verified", "true");
+        window.location.href = pendingRestrictedPage.url;
+      } else {
+        document.getElementById("secondaryLoginError").classList.remove("hidden");
+      }
+    });
+
+    function checkPrimarySession() {
+      const savedUser = sessionStorage.getItem("nurkidz_staff_user");
+      if (savedUser) {
+        document.getElementById("mainLoginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        document.getElementById("loggedInUserBadge").textContent = savedUser;
+        document.getElementById("welcomeGreeting").textContent = `Hello, ${savedUser}!`;
+      } else {
+        document.getElementById("mainLoginScreen").classList.remove("hidden");
+        document.getElementById("appShell").classList.add("hidden");
+      }
+    }
+
+    function logoutPrimary() {
+      sessionStorage.removeItem("nurkidz_staff_user");
+      sessionStorage.removeItem("nurkidz_admin_verified");
+      checkPrimarySession();
+    }
+
+    function closeSecondaryModal() {
+      document.getElementById("secondaryAuthModal").classList.add("hidden");
+      pendingRestrictedPage = null;
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById("navDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      drawer.classList.toggle("-translate-x-full");
+      backdrop.classList.toggle("hidden");
+    }
+  </script>
+</body>
+</html>
